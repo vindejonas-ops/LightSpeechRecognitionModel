@@ -1,0 +1,46 @@
+name: Push to Hugging Face
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo_name:
+        description: 'Hugging Face repo name'
+        required: true
+        default: 'lightspeech-recognition-model'
+      hf_token:
+        description: 'Hugging Face token (HF_TOKEN)'
+        required: true
+
+jobs:
+  push-to-hf:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install huggingface_hub
+
+      - name: Push to Hugging Face
+        env:
+          HF_TOKEN: ${{ inputs.hf_token }}
+        run: |
+          python -c "
+          from huggingface_hub import HfApi, login
+          login(token='$HF_TOKEN')
+          api = HfApi()
+          api.upload_folder(
+              folder_path='.',
+              repo_id='${{ inputs.repo_name }}',
+              repo_type='model',
+              create_pr=True
+          )
+          print('Successfully pushed to Hugging Face!')
+          "
