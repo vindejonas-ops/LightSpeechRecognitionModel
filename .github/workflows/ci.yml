@@ -1,0 +1,34 @@
+﻿name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        run: |
+          docker build -f docker/Dockerfile -t lightspeech-test:latest .
+
+      - name: Test imports
+        run: |
+          docker run --rm lightspeech-test:latest python3.10 -c "
+            import torch
+            import moonshine
+            import pyannote
+            import transformers
+            print('All imports successful!')
+            print(f'PyTorch version: {torch.__version__}')
+            print(f'CUDA available: {torch.cuda.is_available()}')
+          "

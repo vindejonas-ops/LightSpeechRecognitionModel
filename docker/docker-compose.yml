@@ -1,0 +1,28 @@
+﻿version: '3.8'
+
+services:
+  jupyter:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: lightspeech-jupyter
+    ports:
+      - "8888:8888"
+      - "6006:6006"
+    volumes:
+      - ..:/workspace
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - CUDA_VISIBLE_DEVICES=0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    working_dir: /workspace
+    command: jupyter lab --ip=0.0.0.0 --port=8888 --allow-root --no-browser
+    stdin_open: true
+    tty: true
